@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ふたりのプレイリスト 🎵</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+background: #0e0e16;
+color: #f0f0f8;
+font-family: -apple-system, ‘Hiragino Maru Gothic ProN’, sans-serif;
+min-height: 100vh;
+max-width: 480px;
+margin: 0 auto;
+}
+
+#nameSetup {
+position: fixed; inset: 0;
+background: #0e0e16;
+display: flex; align-items: center; justify-content: center;
+z-index: 200; padding: 32px;
+}
+#nameSetup.hidden { display: none; }
+
+.setup-card {
+background: #1e1e2a;
+border: 1px solid rgba(255,255,255,0.08);
+border-radius: 24px;
+padding: 40px 28px;
+width: 100%; text-align: center;
+}
+.setup-icon { font-size: 52px; margin-bottom: 16px; }
+.setup-title {
+font-size: 22px; font-weight: 700;
+background: linear-gradient(135deg, #a090ff, #ff80c0);
+-webkit-background-clip: text; -webkit-text-fill-color: transparent;
+margin-bottom: 8px;
+}
+.setup-sub { color: rgba(255,255,255,0.45); font-size: 14px; margin-bottom: 28px; }
+
+.setup-input {
+width: 100%;
+background: rgba(255,255,255,0.06);
+border: 1px solid rgba(255,255,255,0.12);
+border-radius: 12px;
+padding: 14px 16px;
+color: #f0f0f8; font-size: 16px;
+outline: none; margin-bottom: 16px;
+}
+.setup-input:focus { border-color: rgba(160,144,255,0.5); }
+
+.btn-start {
+width: 100%; padding: 14px;
+background: linear-gradient(135deg, #7c6aff, #ff6ab0);
+border: none; border-radius: 12px;
+color: #fff; font-size: 16px; font-weight: 600; cursor: pointer;
+}
+
+#mainApp { display: none; }
+#mainApp.visible { display: block; }
+
+.header {
+padding: 20px 16px 0;
+background: #0e0e16;
+position: sticky; top: 0; z-index: 10;
+}
+
+.header-row {
+display: flex; align-items: center; justify-content: space-between;
+margin-bottom: 16px;
+}
+
+.app-title {
+font-size: 20px; font-weight: 700;
+background: linear-gradient(135deg, #a090ff, #ff80c0);
+-webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+.name-badge {
+background: rgba(160,144,255,0.15);
+border: 1px solid rgba(160,144,255,0.3);
+color: #a090ff;
+padding: 6px 14px; border-radius: 20px;
+font-size: 13px; cursor: pointer;
+}
+
+.add-form {
+background: #1e1e2a;
+border: 1px solid rgba(255,255,255,0.07);
+border-radius: 18px;
+padding: 16px; margin-bottom: 14px;
+}
+
+.form-row { display: flex; gap: 8px; margin-bottom: 10px; }
+
+.emoji-sel {
+background: rgba(255,255,255,0.06);
+border: 1px solid rgba(255,255,255,0.1);
+border-radius: 10px;
+padding: 12px 8px;
+color: #f0f0f8; font-size: 20px;
+cursor: pointer; outline: none; flex-shrink: 0;
+}
+
+.text-input {
+flex: 1;
+background: rgba(255,255,255,0.06);
+border: 1px solid rgba(255,255,255,0.1);
+border-radius: 10px;
+padding: 12px 14px;
+color: #f0f0f8; font-size: 15px;
+outline: none; width: 100%;
+}
+.text-input:focus { border-color: rgba(160,144,255,0.4); }
+.text-input::placeholder { color: rgba(255,255,255,0.3); }
+
+.btn-add {
+width: 100%; padding: 12px;
+background: rgba(160,144,255,0.15);
+border: 1px solid rgba(160,144,255,0.3);
+border-radius: 10px;
+color: #a090ff; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+
+.tabs {
+display: flex; gap: 8px;
+padding: 0 0 14px;
+overflow-x: auto;
+}
+.tab {
+padding: 7px 16px; border-radius: 20px;
+border: 1px solid rgba(255,255,255,0.1);
+background: none; color: rgba(255,255,255,0.4);
+font-size: 13px; cursor: pointer; white-space: nowrap;
+}
+.tab.active {
+background: rgba(160,144,255,0.15);
+border-color: rgba(160,144,255,0.4);
+color: #a090ff;
+}
+
+.list { padding: 0 16px 80px; }
+
+.song-card {
+background: #1e1e2a;
+border: 1px solid rgba(255,255,255,0.07);
+border-radius: 14px;
+padding: 14px;
+margin-bottom: 10px;
+display: flex; align-items: center; gap: 12px;
+}
+
+.song-icon {
+width: 46px; height: 46px;
+background: rgba(255,255,255,0.06);
+border-radius: 10px;
+display: flex; align-items: center; justify-content: center;
+font-size: 22px; flex-shrink: 0;
+}
+
+.song-info { flex: 1; min-width: 0; }
+.song-title { font-size: 15px; font-weight: 500; margin-bottom: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.song-artist { font-size: 12px; color: rgba(255,255,255,0.4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 6px; }
+
+.song-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+.from-tag { font-size: 11px; padding: 2px 8px; border-radius: 8px; }
+.from-me { background: rgba(160,144,255,0.15); color: #b0a0ff; }
+.from-them { background: rgba(255,128,192,0.15); color: #ff90c8; }
+.song-date { font-size: 10px; color: rgba(255,255,255,0.25); }
+
+/* YouTube button */
+.btn-yt {
+display: inline-flex; align-items: center; gap: 4px;
+background: rgba(255,0,0,0.15);
+border: 1px solid rgba(255,0,0,0.25);
+border-radius: 8px;
+color: #ff6060; font-size: 11px;
+padding: 3px 8px; cursor: pointer;
+text-decoration: none;
+}
+
+.song-right { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; }
+.btn-like { background: none; border: none; font-size: 20px; cursor: pointer; }
+.btn-del { background: none; border: none; color: rgba(255,255,255,0.2); font-size: 11px; cursor: pointer; }
+
+.empty { text-align: center; color: rgba(255,255,255,0.3); padding: 60px 20px; font-size: 15px; line-height: 2.2; }
+.count { background: #ff6ab0; color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 8px; margin-left: 4px; }
+</style>
+
+</head>
+<body>
+
+<div id="nameSetup">
+  <div class="setup-card">
+    <div class="setup-icon">🎵</div>
+    <div class="setup-title">ふたりのプレイリスト</div>
+    <div class="setup-sub">あなたのなまえを入れてね</div>
+    <input class="setup-input" id="nameInput" type="text" placeholder="例：はるか" maxlength="10">
+    <button class="btn-start" onclick="saveName()">はじめる ✨</button>
+  </div>
+</div>
+
+<div id="mainApp">
+  <div class="header">
+    <div class="header-row">
+      <div class="app-title">🎵 ふたりのプレイリスト</div>
+      <div class="name-badge" id="nameBadge" onclick="resetName()"></div>
+    </div>
+
+```
+<div class="add-form">
+  <div class="form-row">
+    <select class="emoji-sel" id="songEmoji">
+      <option>🎵</option><option>🎸</option><option>🎹</option>
+      <option>🎤</option><option>💿</option><option>🎶</option>
+      <option>🌸</option><option>💕</option><option>🌙</option><option>☀️</option>
+    </select>
+    <input class="text-input" id="songTitle" type="text" placeholder="曲名" maxlength="40">
+  </div>
+  <input class="text-input" id="songArtist" type="text" placeholder="アーティスト名（任意）" maxlength="40" style="margin-bottom:10px;display:block;">
+  <button class="btn-add" onclick="addSong()">＋ 追加する</button>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="setFilter('all',this)">すべて <span id="cntAll" class="count">0</span></button>
+  <button class="tab" id="tabMe" onclick="setFilter('mine',this)">自分</button>
+  <button class="tab" id="tabThem" onclick="setFilter('theirs',this)">相手</button>
+  <button class="tab" onclick="setFilter('liked',this)">❤️ いいね</button>
+</div>
+```
+
+  </div>
+
+  <div class="list" id="songList"></div>
+</div>
+
+<script>
+const SKEY = 'playlist_v4';
+const NKEY = 'playlist_name_v4';
+let myName = '';
+let songs = [];
+let filter = 'all';
+
+function init() {
+  myName = localStorage.getItem(NKEY) || '';
+  loadSongs();
+  if (myName) showMain();
+  else showSetup();
+}
+
+function showSetup() {
+  document.getElementById('nameSetup').classList.remove('hidden');
+  document.getElementById('mainApp').classList.remove('visible');
+  document.getElementById('mainApp').style.display = 'none';
+}
+
+function showMain() {
+  document.getElementById('nameSetup').classList.add('hidden');
+  document.getElementById('mainApp').style.display = 'block';
+  document.getElementById('nameBadge').textContent = myName;
+  document.getElementById('tabMe').textContent = myName;
+  render();
+}
+
+function saveName() {
+  const v = document.getElementById('nameInput').value.trim();
+  if (!v) return;
+  myName = v;
+  localStorage.setItem(NKEY, myName);
+  showMain();
+}
+
+function resetName() {
+  document.getElementById('nameInput').value = myName;
+  document.getElementById('nameSetup').classList.remove('hidden');
+}
+
+function loadSongs() {
+  try { songs = JSON.parse(localStorage.getItem(SKEY)) || []; } catch { songs = []; }
+}
+
+function saveSongs() { localStorage.setItem(SKEY, JSON.stringify(songs)); }
+
+function ytUrl(title, artist) {
+  const q = encodeURIComponent(artist ? title + ' ' + artist : title);
+  return 'https://www.youtube.com/results?search_query=' + q;
+}
+
+function addSong() {
+  const title = document.getElementById('songTitle').value.trim();
+  if (!title) return;
+  const emoji = document.getElementById('songEmoji').value;
+  const artist = document.getElementById('songArtist').value.trim();
+  loadSongs();
+  songs.unshift({
+    id: Date.now(), title, artist, emoji, from: myName,
+    date: new Date().toLocaleDateString('ja-JP', { month: 'short', day: 'numeric' }),
+    liked: false
+  });
+  saveSongs();
+  document.getElementById('songTitle').value = '';
+  document.getElementById('songArtist').value = '';
+  render();
+}
+
+function toggleLike(id) {
+  loadSongs();
+  const s = songs.find(x => x.id === id);
+  if (s) { s.liked = !s.liked; saveSongs(); render(); }
+}
+
+function deleteSong(id) {
+  loadSongs();
+  const s = songs.find(x => x.id === id);
+  if (!s || s.from !== myName) return;
+  songs = songs.filter(x => x.id !== id);
+  saveSongs(); render();
+}
+
+function setFilter(f, el) {
+  filter = f;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function render() {
+  loadSongs();
+  document.getElementById('cntAll').textContent = songs.length;
+  let list = songs;
+  if (filter === 'mine') list = songs.filter(s => s.from === myName);
+  else if (filter === 'theirs') list = songs.filter(s => s.from !== myName);
+  else if (filter === 'liked') list = songs.filter(s => s.liked);
+
+  const el = document.getElementById('songList');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty">まだ曲がないよ 🎵<br>おすすめの曲を追加してみよう！</div>';
+    return;
+  }
+  el.innerHTML = list.map(s => {
+    const mine = s.from === myName;
+    const yt = ytUrl(s.title, s.artist);
+    return `<div class="song-card">
+      <div class="song-icon">${s.emoji}</div>
+      <div class="song-info">
+        <div class="song-title">${s.title}</div>
+        ${s.artist ? `<div class="song-artist">${s.artist}</div>` : ''}
+        <div class="song-meta">
+          <span class="from-tag ${mine?'from-me':'from-them'}">${s.from}</span>
+          <span class="song-date">${s.date}</span>
+          <a class="btn-yt" href="${yt}" target="_blank">▶ YouTube</a>
+        </div>
+      </div>
+      <div class="song-right">
+        <button class="btn-like" onclick="toggleLike(${s.id})">${s.liked?'❤️':'🤍'}</button>
+        ${mine ? `<button class="btn-del" onclick="deleteSong(${s.id})">削除</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+init();
+setInterval(() => { loadSongs(); render(); }, 10000);
+</script>
+
+</body>
+</html>
